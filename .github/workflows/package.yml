@@ -1,0 +1,60 @@
+name: Package Microglass 1.0.0
+on: workflow_dispatch
+permissions:
+  contents: write
+
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main' && github.repository == 'bnaakcwy-Vinnie/microglass'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect the five style references and five gallery images
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p skills/microglass/references examples
+          get_png() {
+            if [[ ! -f "$1" ]]; then
+              curl --fail --silent --show-error --location --proto '=https' --retry 2 --max-time 25 --max-filesize 10000000 "$2" -o "$1"
+            fi
+            file "$1"
+            test "$(file -b --mime-type "$1")" = "image/png"
+          }
+          get_png examples/neutrophil.png https://github.com/user-attachments/assets/3cbe9727-c6bf-49b1-b23a-c5a051d938be
+          get_png examples/erythrocytes.png https://github.com/user-attachments/assets/185b26d5-efcc-49ff-8094-6ff89db8de13
+          get_png skills/microglass/references/colony.png https://github.com/user-attachments/assets/05b23f17-e74b-4005-8599-7f9136cac61d
+          get_png skills/microglass/references/branch.png https://github.com/user-attachments/assets/71f8b82b-bd7a-4a3a-8f2a-e3e55acb761d
+          get_png examples/streptococci.png https://github.com/user-attachments/assets/41bdb45a-0ce9-413e-ab8f-eb8e3abdb706
+          get_png examples/rods.png https://github.com/user-attachments/assets/c0a27396-a9b0-4002-bf02-069533275a56
+          get_png examples/neuron.png https://github.com/user-attachments/assets/8f7a5565-6114-4121-9acf-f4ce4497de4f
+          get_png skills/microglass/references/chain.png https://github.com/user-attachments/assets/65fa15d8-8bf7-4c74-8c8d-53cc4080f4e8
+          get_png skills/microglass/references/pair.png https://github.com/user-attachments/assets/21c138b4-157a-4fd7-b878-9381276492c9
+          get_png skills/microglass/references/single.png https://github.com/user-attachments/assets/9ce54e62-7813-45d5-8626-935bb8f7990d
+      - name: Build and verify the static plugin
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(jq -r .version plugin.json)" = "1.0.0"
+          test "$(find skills/microglass/references -name '*.png' | wc -l)" = 5
+          test "$(find examples -name '*.png' | wc -l)" = 5
+          zip -X Microglass.zip plugin.json skills/microglass/SKILL.md skills/microglass/references/*.png
+          unzip -t Microglass.zip
+          sha256sum Microglass.zip
+      - name: Save the static images in the repository
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add -- examples/*.png skills/microglass/references/*.png
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Include five style references and five gallery images'
+            git push origin HEAD:main
+          fi
+      - name: Publish the versioned ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.0.0 Microglass.zip --target "$(git rev-parse HEAD)" \
+            --title 'Microglass 1.0.0 · 微观透影' \
+            --notes '静态插画版。下载 Microglass.zip，内含绘制规则和五张风格参考图。For the static illustration plugin, download Microglass.zip under Assets. The source archives also include the example gallery.'
