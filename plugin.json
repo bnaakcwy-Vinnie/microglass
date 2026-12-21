@@ -1,0 +1,30 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "microglass",
+  "version": "1.0.0",
+  "description": "Create translucent illustrations of cells, bacteria and biofilms with five visual references and guidance for adapting the style to new subjects.",
+  "keywords": [
+    "illustration",
+    "design",
+    "microscopy",
+    "cells",
+    "microbiology"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Microglass · 微观透影",
+        "shortDescription": "Microscopic illustrations",
+        "longDescription": "Illustrate cells, bacteria and microbial communities on white with translucent pastel edges and fine matte grain. Choose a subject, aspect ratio and space for copy. Image generation requires a compatible tool. Intended for conceptual artwork.",
+        "defaultPrompt": [
+          "Draw a neuron in soft mint and lilac on white.",
+          "Illustrate red blood cells in a translucent vessel."
+        ]
+      }
+    }
+  },
+  "repository": "https://github.com/bnaakcwy-Vinnie/microglass",
+  "author": {
+    "name": "bnaakcwy-Vinnie"
+  }
+}
